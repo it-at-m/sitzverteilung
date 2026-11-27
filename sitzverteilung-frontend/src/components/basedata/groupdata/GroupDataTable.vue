@@ -23,81 +23,6 @@
             Parteien / Gruppierungen / Einzelmitglieder
           </p>
         </template>
-        <template #append>
-          <v-tooltip
-            :disabled="!isFractionDisabled"
-            text="Zum Anlegen mindestens zwei zulässige Einträge auswählen"
-            location="top"
-          >
-            <template #activator="{ props }">
-              <span
-                v-bind="props"
-                tabindex="0"
-              >
-                <v-btn
-                  :disabled="isFractionDisabled"
-                  @click="createUnion(UnionType.FRACTION)"
-                  :prepend-icon="mdiPlus"
-                  variant="tonal"
-                  color="primary"
-                  size="small"
-                  class="mx-2"
-                  text="Fraktionsgemeinschaft anlegen"
-                />
-              </span>
-            </template>
-          </v-tooltip>
-          <v-tooltip
-            :disabled="!isCommitteeDisabled"
-            text="Zum Anlegen mindestens zwei zulässige Einträge auswählen"
-            location="top"
-          >
-            <template #activator="{ props }">
-              <span
-                v-bind="props"
-                tabindex="0"
-              >
-                <v-btn
-                  :disabled="isCommitteeDisabled"
-                  @click="createUnion(UnionType.COMMITTEE)"
-                  :prepend-icon="mdiPlus"
-                  variant="tonal"
-                  color="primary"
-                  size="small"
-                  class="mx-2"
-                  text="Ausschussgemeinschaft anlegen"
-                />
-              </span>
-            </template>
-          </v-tooltip>
-          <v-tooltip
-            :disabled="!isDeletionDisabled"
-            :text="
-              selectedIndexes.length === 0
-                ? 'Zum Löschen mindestens einen Eintrag auswählen'
-                : 'Mindestens ein gewählter Eintrag befindet sich noch in einer Gemeinschaft'
-            "
-            location="top"
-          >
-            <template #activator="{ props }">
-              <span
-                v-bind="props"
-                tabindex="0"
-              >
-                <v-btn
-                  :disabled="isDeletionDisabled"
-                  @click="deleteGroups"
-                  :prepend-icon="mdiDelete"
-                  variant="tonal"
-                  color="red-darken-4"
-                  size="small"
-                  class="mx-2"
-                  text="Zeilen löschen"
-                />
-              </span>
-            </template>
-          </v-tooltip>
-        </template>
       </v-toolbar>
     </template>
 
@@ -190,7 +115,7 @@
 import type { Group } from "@/types/basedata/Group.ts";
 import type { GroupIndex, Union } from "@/types/basedata/Union.ts";
 
-import { mdiAccountGroup, mdiDelete, mdiPlus, mdiSeat, mdiVote } from "@mdi/js";
+import { mdiAccountGroup, mdiDelete, mdiSeat, mdiVote } from "@mdi/js";
 import { useDebounceFn, useTemplateRefsList } from "@vueuse/core";
 import { computed, ref, useTemplateRef, watch } from "vue";
 
@@ -235,8 +160,7 @@ function getUnionGroups(unions: Union[]) {
   const flattenedGroups = unions.map((union) => union.groups).flat();
   return [...new Set(flattenedGroups)];
 }
-const fractionGroups = computed(() => getUnionGroups(props.fractions));
-const committeeGroups = computed(() => getUnionGroups(props.committees));
+
 const unionGroups = computed(() =>
   getUnionGroups([...props.fractions, ...props.committees])
 );
@@ -280,50 +204,13 @@ const indexedGroups = computed(() =>
   }))
 );
 
-function isUnionDisabled(unions: Union[], groupIdxs: GroupIndex[]) {
-  if (selectedIndexes.value.length < 2) return true;
-  const search = JSON.stringify(selectedIndexes.value);
-  const matchingCommittees = unions.filter(
-    (union) => JSON.stringify(union.groups) === search
-  );
-  if (matchingCommittees.length > 0) return true;
-  return selectedIndexes.value.some((selected) => groupIdxs.includes(selected));
-}
-const isFractionDisabled = computed(() =>
-  isUnionDisabled(props.fractions, fractionGroups.value)
-);
-const isCommitteeDisabled = computed(() =>
-  isUnionDisabled(props.committees, committeeGroups.value)
-);
-
-function createUnion(type: UnionType) {
-  emit("createUnion", selectedIndexes.value, type);
-  selected.value = [];
-}
 const emit = defineEmits<{
   createUnion: [groups: GroupIndex[], type: UnionType];
   deletedGroup: [newGroupSize: number, removeList: GroupIndex[]];
 }>();
 
-const isDeletionDisabled = computed(
-  () =>
-    selected.value.length == 0 ||
-    selectedIndexes.value.some((selected) =>
-      unionGroups.value.includes(selected)
-    )
-);
-
 function isSingleDeletionDisabled(groupIdx: GroupIndex) {
   return unionGroups.value.includes(groupIdx);
-}
-function deleteGroups() {
-  const newElements = groups.value.filter(
-    (_, index) => !selectedIndexes.value.includes(index)
-  );
-  emit("deletedGroup", newElements.length, selectedIndexes.value);
-  groups.value = newElements;
-  selected.value = [];
-  validateNameFields();
 }
 
 function deleteGroup(index: number) {

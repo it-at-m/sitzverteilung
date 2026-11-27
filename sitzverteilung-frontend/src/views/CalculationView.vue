@@ -18,19 +18,21 @@
         </info-dialog>
       </v-col>
     </v-row>
-    <v-toolbar class="my-6 py-2 px-3 bg-primary">
-      <v-row>
+    <v-toolbar class="my-4 py-2 px-3 bg-transparent">
+      <v-row align="center">
         <v-col class="d-flex align-center">
           <template-data-autocomplete
             v-model="selectedBaseData"
             :limit-name="LimitConfiguration.limitName"
             :base-data-list="storedBaseData"
+            variant="underlined"
           />
+          <div class="d-flex align-center ml-auto">
           <v-btn
-            variant="flat"
+            variant="outlined"
             color="green"
-            size="large"
-            class="ml-5"
+            size="default"
+            class="d-flex ml-5"
             :prepend-icon="mdiContentSave"
             :disabled="!isExpanded || !isValid"
             @click="createBaseData"
@@ -39,31 +41,50 @@
           <v-btn
             @click="toggleExpansion()"
             :color="isExpanded ? 'red-darken-2' : 'green-darken-3'"
-            variant="flat"
-            size="large"
+            variant="outlined"
+            size="default"
             class="ml-5"
             :prepend-icon="isExpanded ? mdiClose : mdiContentSaveEdit"
             :text="isExpanded ? 'Schließen' : 'Ändern'"
           />
-          <v-tooltip
-            text="Eingegebene Daten teilen"
-            :disabled="!hasValidCalculationData"
-            location="top"
-          >
-            <template v-slot:activator="{ props }">
               <v-btn
-                v-bind="props"
-                variant="flat"
+                variant="outlined"
                 color="light-blue-darken-3"
-                size="large"
-                class="mx-5"
+                size="default"
+                class="mx-3"
                 :prepend-icon="mdiShare"
                 :disabled="!hasValidCalculationData"
                 @click="share"
-                text="Teilen"
+                text="Ergebnisse teilen"
               />
-            </template>
-          </v-tooltip>
+            <v-menu
+                open-on-hover
+            >
+              <template v-slot:activator="{ props }">
+                <v-btn
+                    v-bind="props"
+                    variant="flat"
+                    color="light-blue-darken-3"
+                    size="default"
+                    class="mx-1"
+                    :prepend-icon="mdiDownload"
+                    :disabled="!hasValidCalculationData"
+                    text="Download"
+                />
+              </template>
+              <v-list>
+                <v-list-item
+                    v-for="(download, index) in downloads"
+                    :key="index"
+                    :value="index"
+                    :prepend-icon="mdiDownload"
+                    @click="handleDownload(index)"
+                >
+                  <v-list-item-title>{{ download }}</v-list-item-title>
+                </v-list-item>
+              </v-list>
+            </v-menu>
+          </div>
         </v-col>
       </v-row>
     </v-toolbar>
@@ -91,6 +112,14 @@
       :show-name-column="false"
       are-fields-required
     />
+      <div class="d-flex align-center ga-2">
+            <span class ="font-weight-bold px-4">
+              Ausschussgröße:
+            </span>
+        <span>
+              {{ currentBaseData.targetSize }}
+            </span>
+      </div>
     <result-table
       class="mt-2"
       :calculation-result="calculationResult"
@@ -108,7 +137,7 @@ import type { BaseData } from "@/types/basedata/BaseData.ts";
 import {
   mdiClose,
   mdiContentSave,
-  mdiContentSaveEdit,
+  mdiContentSaveEdit, mdiDownload,
   mdiShare,
 } from "@mdi/js";
 import { useToggle } from "@vueuse/core";
@@ -161,6 +190,8 @@ const { share } = useShareData<BaseData>(
 const isAtLeastTwoGroups = computed(
   () => (currentBaseData.value?.groups?.length ?? 0) >= 2
 );
+
+const downloads = ["Übersicht-PDF", "Detail-PDFs"]
 
 const hasValidCalculationData = computed(() => {
   return (
@@ -257,5 +288,13 @@ function createBaseData() {
 
   store.addBaseData(copy);
   selectedBaseData.value = copy;
+}
+
+const handleDownload = (index: number) => {
+  if (index === 0) {
+    downloadResultPdf();
+  } else if (index === 1) {
+        downloadAllPdfs();
+    }
 }
 </script>

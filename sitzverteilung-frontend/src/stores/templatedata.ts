@@ -8,6 +8,7 @@ export const useTemplateDataStore = defineStore("template-data", () => {
   const baseDatas = computed(() => internalBaseDatas.value);
   const selectedBaseData = computed(() => internalSelectedBaseData.value);
   const internalSelectedBaseData = ref<BaseData | null>(null);
+  const isEditMode = ref<boolean>();
 
   function addBaseData(baseData: BaseData) {
     const index = internalBaseDatas.value.findIndex(
@@ -25,6 +26,10 @@ export const useTemplateDataStore = defineStore("template-data", () => {
     if (index !== -1) {
       internalBaseDatas.value[index] = baseData;
     }
+  }
+
+  function updateEditMode(givenIsEditMode: boolean | undefined) {
+    isEditMode.value = givenIsEditMode;
   }
 
   function updateSelectedBaseData(baseData: BaseData | null) {
@@ -46,11 +51,13 @@ export const useTemplateDataStore = defineStore("template-data", () => {
     baseDatas,
     selectedBaseData,
     internalSelectedBaseData,
+    isEditMode,
     updateSelectedBaseData,
     addBaseData,
     updateBaseData,
     deleteBaseData,
     deleteAllBaseData,
+    updateEditMode,
   };
 });
 

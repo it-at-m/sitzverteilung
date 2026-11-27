@@ -15,34 +15,7 @@
         ]"
         multi-sort
       >
-        <template v-slot:[`header.constellation`]>
-          <div class="d-flex align-center justify-space-between">
-            <div class="d-flex flex-column">
-              <v-btn
-                size="small"
-                v-if="!methodToDisplay"
-                :prepend-icon="mdiDownload"
-                text="Übersicht-PDF"
-                class="my-1"
-                :disabled="!calculationResult"
-                variant="flat"
-                color="primary"
-                @click="emit('clickedDownloadResultPdf')"
-              />
-              <v-btn
-                size="small"
-                v-if="!methodToDisplay"
-                :prepend-icon="mdiDownload"
-                text="Detail-PDFs"
-                class="my-1"
-                :disabled="!calculationResult"
-                variant="flat"
-                color="primary"
-                @click="emit('clickedDownloadAllPdfs')"
-              />
-            </div>
-          </div>
-        </template>
+
         <template
           v-for="method in methodsToDisplay"
           :key="method"
@@ -180,7 +153,6 @@ import type { ResultData } from "@/types/calculation/ui/ResultData.ts";
 import {
   mdiCheck,
   mdiClose,
-  mdiDownload,
   mdiHandBackRight,
   mdiInformation,
 } from "@mdi/js";
@@ -314,7 +286,5 @@ function generateValidationText(
 
 const emit = defineEmits<{
   clickedCalculationMethod: [calculationMethod: CalculationMethod];
-  clickedDownloadResultPdf: [];
-  clickedDownloadAllPdfs: [];
 }>();
 </script>

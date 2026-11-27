@@ -4,12 +4,14 @@ import AboutView from "@/views/AboutView.vue";
 import CalculationView from "@/views/CalculationView.vue";
 import ImpressView from "@/views/ImpressView.vue";
 import TemplateView from "@/views/TemplateView.vue";
+import TemplateOverview from "@/views/TemplateOverview.vue";
 
 export const enum RouteNames {
   ABOUT = "about",
   DATA = "data",
   CALCULATION = "calculation",
   IMPRESS = "impress",
+  TEMPLATES = "templates",
 }
 
 const routes = [
@@ -17,6 +19,11 @@ const routes = [
     path: "/data",
     name: RouteNames.DATA,
     component: TemplateView,
+  },
+  {
+    path: "/templates",
+    name: RouteNames.TEMPLATES,
+    component: TemplateOverview,
   },
   {
     path: "/about",

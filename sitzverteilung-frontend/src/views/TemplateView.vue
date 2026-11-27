@@ -21,7 +21,7 @@
     />
     <v-row>
       <v-col class="d-flex align-center">
-        <h1 class="mr-5">Verwaltung der Vorlagen</h1>
+        <h1 class="mr-5">{{ isEditMode ? "Vorlage bearbeiten" : "Neuanlage" }}</h1>
         <info-dialog>
           <template #dialog-text>
             <markdown-renderer markdown-file-name="instruction_templates" />
@@ -147,6 +147,7 @@ const {
   baseDataFormRef,
   dirty,
   isValid,
+    isEditMode,
 } = useTemplateData();
 
 const basedataNameIsNotChanged = computed(

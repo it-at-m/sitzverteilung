@@ -21,6 +21,11 @@ export function useTemplateData() {
   const currentBaseData = ref<BaseData>(getEmptyBaseData());
   const isValid = ref<boolean | null>(null);
 
+  const isEditMode = computed({
+    get: () => store.isEditMode,
+    set: (val) => store.updateEditMode(val),
+  });
+
   function updateIsValid(newIsValid: boolean | null) {
     if (newIsValid !== null) {
       isValid.value = newIsValid;
@@ -86,6 +91,7 @@ export function useTemplateData() {
     dirty,
     isDataEntered,
     baseDataFormRef,
+    isEditMode,
     reset,
   };
 }

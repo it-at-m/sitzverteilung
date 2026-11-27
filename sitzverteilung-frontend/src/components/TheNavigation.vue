@@ -72,6 +72,11 @@ const navigationItems: NavigationItem[] = [
     icon: mdiFileDocumentMultiple,
   },
   {
+    text: "Neu",
+    routeName: RouteNames.TEMPLATES,
+    icon: mdiFileDocumentMultiple,
+  },
+  {
     text: "Berechnung",
     routeName: RouteNames.CALCULATION,
     icon: mdiCalculator,
