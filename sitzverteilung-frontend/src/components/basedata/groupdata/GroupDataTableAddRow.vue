@@ -8,7 +8,7 @@
         color="green-lighten-3"
         size="small"
         class="text-none mx-2"
-        text="+ Weitere Partei/ Gruppen/ Einzelmitglieder hinzufügen"
+        text="+ Weitere Parteien/ Gruppierungen/ Einzelmitglieder hinzufügen"
       />
     </div>
   </div>
