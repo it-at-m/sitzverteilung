@@ -80,6 +80,7 @@
             :to="{ name: RouteNames.DATA }"
             @click="editCurrentTemplate(item)"
             :icon="mdiPencil"
+            aria-label="Vorlage bearbeiten"
             size="small"
             color="black"
             variant="text"
@@ -94,6 +95,7 @@
           <v-btn
             v-bind="props"
             @click="shareTemplateData(item)"
+            aria-label="Vorlage teilen"
             :icon="mdiShare"
             size="small"
             color="blue"
@@ -109,6 +111,7 @@
           <v-btn
             v-bind="props"
             @click="showDeleteConfirmation(item)"
+            aria-label="Vorlage löschen"
             :icon="mdiDelete"
             size="small"
             color="red"

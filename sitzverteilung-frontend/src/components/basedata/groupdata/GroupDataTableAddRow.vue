@@ -4,6 +4,7 @@
       <v-btn
         @click="addGroup"
         variant="flat"
+        :disabled="disabled"
         color="green-lighten-3"
         size="small"
         class="text-capitalize mx-2"
