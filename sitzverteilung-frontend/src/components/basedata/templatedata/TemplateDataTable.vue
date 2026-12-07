@@ -27,7 +27,8 @@
           </p>
         </template>
         <v-btn
-            text ="+ Neue Vorlage erstellen"
+            text ="+ Neue Vorlage anlegen"
+            class="text-capitalize"
             color="green-darken-1"
             variant="flat"
             :to="{ name: RouteNames.DATA }"
@@ -156,6 +157,7 @@ function deleteTemplate(baseData: BaseData | null) {
   if (baseData != null) {
     hideDeleteConfirmation();
     store.deleteBaseData(baseData.name);
+    selectedBaseData.value = null;
     snackbar.showMessage({
       message: `Die Vorlage '${baseData.name}' wurde gelöscht.`,
     });

@@ -1,8 +1,5 @@
 <template>
   <tr>
-    <td class="px-2">
-      <slot name="prepend" />
-    </td>
     <td>
       <v-text-field
         v-model.trim="group.name"

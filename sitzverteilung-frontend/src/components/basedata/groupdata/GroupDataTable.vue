@@ -7,9 +7,7 @@
     disable-sort
     density="compact"
     no-data-text="Es wurden noch keine Parteien / Gruppierungen / Einzelmitglieder hinzugefügt."
-    show-select
     return-object
-    v-model="selected"
     items-per-page="-1"
   >
     <template #top>
@@ -46,7 +44,7 @@
       </div>
     </template>
 
-    <template #item="{ index, toggleSelect, internalItem }">
+    <template #item="{ index}">
       <group-data-table-row
         v-if="groups[index]"
         v-model="groups[index]"
@@ -57,12 +55,6 @@
         :limit-votes="limitVotes"
         @edited-name="validateNameFields"
       >
-        <template #prepend>
-          <v-checkbox-btn
-            :model-value="selectedIndexes.includes(index)"
-            @update:model-value="toggleSelect(internalItem, index)"
-          />
-        </template>
         <template #append>
           <div class="d-flex justify-center">
             <v-tooltip
@@ -93,15 +85,19 @@
     </template>
 
     <template #body.append>
-      <group-data-table-add-row
-        :group-names="groupNames"
-        :disabled="isGroupLimitReached"
-        :limit-name="limitName"
-        :limit-seats="expectedSeats"
-        :limit-votes="limitVotes"
-        @addGroup="addNewGroup"
-        ref="groupDataTableAddRowRef"
-      />
+      <tr>
+        <td :colspan="headers.length">
+          <group-data-table-add-row
+              :group-names="groupNames"
+              :disabled="isGroupLimitReached"
+              :limit-name="limitName"
+              :limit-seats="expectedSeats"
+              :limit-votes="limitVotes"
+              @addGroup="addNewGroup"
+              ref="groupDataTableAddRowRef"
+          />
+        </td>
+      </tr>
       <group-data-table-summary-row
         :groups="groups"
         :limit-groups="limitGroups"
@@ -115,9 +111,9 @@
 import type { Group } from "@/types/basedata/Group.ts";
 import type { GroupIndex, Union } from "@/types/basedata/Union.ts";
 
-import { mdiAccountGroup, mdiDelete, mdiSeat, mdiVote } from "@mdi/js";
+import {mdiAccountGroup, mdiDelete, mdiSeat, mdiVote} from "@mdi/js";
 import { useDebounceFn, useTemplateRefsList } from "@vueuse/core";
-import { computed, ref, useTemplateRef, watch } from "vue";
+import { computed, useTemplateRef, watch } from "vue";
 
 import GroupDataTableAddRow from "@/components/basedata/groupdata/GroupDataTableAddRow.vue";
 import GroupDataTableRow from "@/components/basedata/groupdata/GroupDataTableRow.vue";
@@ -193,10 +189,6 @@ const validateSeatFields = useDebounceFn(() => {
   groupDataTableAddRowRef.value?.validateSeatField();
 }, 500);
 
-const selected = ref<(Group & { index: number })[]>([]);
-const selectedIndexes = computed(() =>
-  selected.value.map((sel) => sel.index).sort()
-);
 const indexedGroups = computed(() =>
   groups.value.map((group, index) => ({
     index,
@@ -217,7 +209,13 @@ function deleteGroup(index: number) {
   const newLength = groups.value.length - 1;
   emit("deletedGroup", newLength, [index]);
   groups.value.splice(index, 1);
-  selected.value = [];
   validateNameFields();
+}
+
+function getEmptyGroup(): Group {
+  return {
+    name: "",
+    seatsOrVotes: undefined,
+  };
 }
 </script>

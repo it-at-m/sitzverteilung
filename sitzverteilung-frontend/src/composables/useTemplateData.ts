@@ -81,6 +81,7 @@ export function useTemplateData() {
   }
 
   return {
+    getEmptyBaseData,
     storedBaseData,
     selectedBaseData,
     baseDataNames,

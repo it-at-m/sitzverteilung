@@ -33,7 +33,7 @@
                 :disabled="!mappedResult.length"
                 @click="emit('clickedCalculationMethod', method)"
                 :text="column.title"
-                class="my-3"
+                class="text-capitalize my-3"
                 :prepend-icon="mdiInformation"
                 variant="flat"
                 color="primary"

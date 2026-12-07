@@ -8,17 +8,6 @@
       @no="saveLeave.cancel()"
       @yes="saveLeave.leave()"
     />
-    <!-- Delete dialog -->
-    <yes-no-dialog
-      :model-value="isDeleteConfirmationShown"
-      dialog-title="Vorlage löschen?"
-      :dialog-text="`Wollen Sie die Vorlage '${selectedBaseData?.name ?? ''}' wirklich löschen?`"
-      yes-text="Löschen"
-      no-text="Abbrechen"
-      yes-color="red"
-      @no="hideDeleteConfirmation"
-      @yes="deleteSelectedBaseData"
-    />
     <v-row>
       <v-col class="d-flex align-center">
         <h1 class="mr-5">{{ isEditMode ? "Vorlage bearbeiten" : "Neuanlage" }}</h1>
@@ -29,70 +18,6 @@
         </info-dialog>
       </v-col>
     </v-row>
-    <v-toolbar class="my-6 py-2 px-3 bg-primary">
-      <v-row>
-        <v-col class="d-flex align-center">
-          <template-data-autocomplete
-            v-model="selectedBaseData"
-            :limit-name="LimitConfiguration.limitName"
-            :base-data-list="storedBaseData"
-          />
-          <v-btn
-            variant="flat"
-            color="green-darken-3"
-            size="large"
-            class="ml-5"
-            :prepend-icon="mdiContentSave"
-            :disabled="
-              !isValid ||
-              (selectedBaseData && !dirty) ||
-              basedataNameIsNotChanged
-            "
-            @click="createBaseData"
-            text="Anlegen"
-          />
-          <v-btn
-            variant="flat"
-            color="green-darken-3"
-            size="large"
-            class="ml-5"
-            :prepend-icon="mdiContentSaveEdit"
-            :disabled="!selectedBaseData || !isValid || !dirty"
-            @click="updateBaseData"
-            text="Ändern"
-          />
-          <v-btn
-            variant="flat"
-            color="red-darken-2"
-            size="large"
-            class="ml-5"
-            :prepend-icon="mdiDelete"
-            :disabled="!selectedBaseData"
-            @click="showDeleteConfirmation"
-            text="Löschen"
-          />
-          <v-tooltip
-            text="Ausgewählte Vorlage teilen"
-            :disabled="!selectedBaseData || dirty"
-            location="top"
-          >
-            <template v-slot:activator="{ props }">
-              <v-btn
-                v-bind="props"
-                variant="flat"
-                color="light-blue-darken-3"
-                size="large"
-                class="mx-5"
-                :prepend-icon="mdiShare"
-                :disabled="!selectedBaseData || dirty"
-                @click="share"
-                text="Teilen"
-              />
-            </template>
-          </v-tooltip>
-        </v-col>
-      </v-row>
-    </v-toolbar>
     <v-row>
       <v-col>
         <base-data-form
@@ -109,36 +34,48 @@
         />
       </v-col>
     </v-row>
+    <v-row justify="end">
+      <v-btn
+          size="default"
+          variant="text"
+          class="text-capitalize mx-2"
+          :to="RouteNames.TEMPLATES"
+      >
+        {{ displayCancelButtonText }}
+      </v-btn>
+      <v-btn
+          @click="updateOrCreateBaseData"
+          size="default"
+          :disabled="((!selectedBaseData || !dirty) && isEditMode) || !isValid"
+          color="green-darken-2"
+          variant="flat"
+          class="text-capitalize mx-2"
+          :to="isEditMode ? RouteNames.DATA : RouteNames.TEMPLATES"
+      >
+        {{ displayConfirmButtonText }}
+      </v-btn>
+    </v-row>
   </v-container>
 </template>
 <script setup lang="ts">
-import type { BaseData } from "@/types/basedata/BaseData.ts";
 
-import {
-  mdiContentSave,
-  mdiContentSaveEdit,
-  mdiDelete,
-  mdiShare,
-} from "@mdi/js";
-import { computed, ref } from "vue";
+import {computed} from "vue";
 
 import BaseDataForm from "@/components/basedata/BaseDataForm.vue";
-import TemplateDataAutocomplete from "@/components/basedata/TemplateDataAutocomplete.vue";
 import InfoDialog from "@/components/common/InfoDialog.vue";
 import MarkdownRenderer from "@/components/common/MarkdownRenderer.vue";
 import YesNoDialog from "@/components/common/YesNoDialog.vue";
-import { useSaveLeave } from "@/composables/useSaveLeave.ts";
-import { useShareData } from "@/composables/useShareData.ts";
-import { useTemplateData } from "@/composables/useTemplateData.ts";
-import { useSnackbarStore } from "@/stores/snackbar.ts";
-import { useTemplateDataStore } from "@/stores/templatedata.ts";
-import { isValidBaseData, LimitConfiguration } from "@/utility/validation.ts";
+import {useSaveLeave} from "@/composables/useSaveLeave.ts";
+import {useTemplateData} from "@/composables/useTemplateData.ts";
+import {useSnackbarStore} from "@/stores/snackbar.ts";
+import {useTemplateDataStore} from "@/stores/templatedata.ts";
+import {LimitConfiguration} from "@/utility/validation.ts";
+import {RouteNames} from "@/plugins/router.ts";
 
 const store = useTemplateDataStore();
 const snackbar = useSnackbarStore();
 
 const {
-  storedBaseData,
   selectedBaseData,
   baseDataNames,
   currentBaseData,
@@ -150,9 +87,6 @@ const {
     isEditMode,
 } = useTemplateData();
 
-const basedataNameIsNotChanged = computed(
-  () => currentBaseData.value?.name === selectedBaseData.value?.name
-);
 const saveLeave = useSaveLeave(isDataEntered);
 
 function updateBaseData() {
@@ -177,29 +111,23 @@ function createBaseData() {
   }
 }
 
-const isDeleteConfirmationShown = ref(false);
-function showDeleteConfirmation() {
-  isDeleteConfirmationShown.value = true;
-}
-function hideDeleteConfirmation() {
-  isDeleteConfirmationShown.value = false;
-}
-function deleteSelectedBaseData() {
-  hideDeleteConfirmation();
-  if (selectedBaseData.value) {
-    store.deleteBaseData(selectedBaseData.value.name);
-    snackbar.showMessage({
-      message: `Die Vorlage '${selectedBaseData.value.name}' wurde gelöscht.`,
-    });
-    selectedBaseData.value = null;
+function updateOrCreateBaseData() {
+  if (isEditMode.value) {
+    updateBaseData();
+  } else {
+    createBaseData();
   }
 }
 
-const { share } = useShareData<BaseData>(
-  true,
-  selectedBaseData,
-  isValidBaseData,
-  currentBaseData,
-  "Die Daten wurden aus dem Link übertragen. ACHTUNG: Erst nach dem Klick auf 'Anlegen' werden diese permanent gespeichert."
+const displayConfirmButtonText = computed(() =>
+    isEditMode.value
+        ? "Änderung speichern"
+        : "Vorlage anlegen"
+);
+
+const displayCancelButtonText = computed(() =>
+    isEditMode.value
+        ? "Änderung abbrechen"
+        : "Anlage abbrechen"
 );
 </script>

@@ -68,11 +68,6 @@ const { mobile } = useDisplay();
 const navigationItems: NavigationItem[] = [
   {
     text: "Vorlagen",
-    routeName: RouteNames.DATA,
-    icon: mdiFileDocumentMultiple,
-  },
-  {
-    text: "Neu",
     routeName: RouteNames.TEMPLATES,
     icon: mdiFileDocumentMultiple,
   },
