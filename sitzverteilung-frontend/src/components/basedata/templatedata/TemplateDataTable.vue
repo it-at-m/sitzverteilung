@@ -1,38 +1,40 @@
 <template>
   <!-- Delete dialog -->
   <yes-no-dialog
-      :model-value="isDeleteConfirmationShown"
-      dialog-title="Vorlage löschen?"
-      :dialog-text="`Wollen Sie die Vorlage '${selectedBaseData?.name ?? ''}' wirklich löschen?`"
-      yes-text="Löschen"
-      no-text="Abbrechen"
-      yes-color="red"
-      @no="hideDeleteConfirmation"
-      @yes="deleteTemplate(selectedBaseData)"
+    :model-value="isDeleteConfirmationShown"
+    dialog-title="Vorlage löschen?"
+    :dialog-text="`Wollen Sie die Vorlage '${selectedBaseData?.name ?? ''}' wirklich löschen?`"
+    yes-text="Löschen"
+    no-text="Abbrechen"
+    yes-color="red"
+    @no="hideDeleteConfirmation"
+    @yes="deleteTemplate(selectedBaseData)"
   />
   <v-data-table
-      :items="storedBaseData"
-      :headers="headers as any"
-      hide-default-footer
-      disable-sort
-      density="compact"
-      no-data-text="Es wurden noch keine Vorlagen hinzugefügt."
-      items-per-page="-1"
+    :items="storedBaseData"
+    :headers="headers as any"
+    hide-default-footer
+    disable-sort
+    density="compact"
+    no-data-text="Es wurden noch keine Vorlagen hinzugefügt."
+    items-per-page="-1"
   >
     <template #top>
-      <v-toolbar density="compact" flat class="px-2">
+      <v-toolbar
+        density="compact"
+        flat
+        class="px-2"
+      >
         <template #prepend>
-          <p class="text-subtitle-1 font-weight-bold">
-            Bestehende Vorlagen
-          </p>
+          <p class="text-subtitle-1 font-weight-bold">Bestehende Vorlagen</p>
         </template>
         <v-btn
-            text ="+ Neue Vorlage anlegen"
-            class="text-capitalize"
-            color="green-darken-1"
-            variant="flat"
-            :to="{ name: RouteNames.DATA }"
-            @click="createNewTemplate"
+          text="+ Neue Vorlage anlegen"
+          class="text-capitalize"
+          color="green-darken-1"
+          variant="flat"
+          :to="{ name: RouteNames.DATA }"
+          @click="createNewTemplate"
         >
         </v-btn>
       </v-toolbar>
@@ -40,59 +42,77 @@
 
     <template #header.name="{ column }">
       <div class="d-flex align-center">
-        <v-icon :icon="mdiFileDocumentMultiple" class="mx-1" />
+        <v-icon
+          :icon="mdiFileDocumentMultiple"
+          class="mx-1"
+        />
         <p>{{ column.title }}</p>
       </div>
     </template>
 
     <template #header.committeeSize="{ column }">
       <div class="d-flex align-center">
-        <v-icon :icon="mdiAccountGroup" class="mx-1" />
+        <v-icon
+          :icon="mdiAccountGroup"
+          class="mx-1"
+        />
         <p>{{ column.title }}</p>
       </div>
     </template>
 
     <template #header.targetSize="{ column }">
       <div class="d-flex align-center">
-        <v-icon :icon="mdiAccountSwitch" class="mx-1" />
+        <v-icon
+          :icon="mdiAccountSwitch"
+          class="mx-1"
+        />
         <p>{{ column.title }}</p>
       </div>
     </template>
     <template #item.actions="{ item }">
-      <v-tooltip text ="Vorlage bearbeiten" location="top">
-    <template #activator="{ props }">
-      <v-btn
-          v-bind="props"
-          :to="{ name: RouteNames.DATA }"
-          @click="editCurrentTemplate(item)"
-          :icon="mdiPencil"
-          size="small"
-          color="black"
-          variant="text"
-      />
-    </template>
-      </v-tooltip>
-      <v-tooltip text ="Vorlage teilen" location="top">
+      <v-tooltip
+        text="Vorlage bearbeiten"
+        location="top"
+      >
         <template #activator="{ props }">
           <v-btn
-              v-bind="props"
-              @click="shareTemplateData(item)"
-              :icon="mdiShare"
-              size="small"
-              color="blue"
-              variant="text"
+            v-bind="props"
+            :to="{ name: RouteNames.DATA }"
+            @click="editCurrentTemplate(item)"
+            :icon="mdiPencil"
+            size="small"
+            color="black"
+            variant="text"
           />
         </template>
       </v-tooltip>
-      <v-tooltip text ="Vorlage löschen" location="top">
+      <v-tooltip
+        text="Vorlage teilen"
+        location="top"
+      >
         <template #activator="{ props }">
           <v-btn
-              v-bind="props"
-              @click="showDeleteConfirmation(item)"
-              :icon="mdiDelete"
-              size="small"
-              color="red"
-              variant="text"
+            v-bind="props"
+            @click="shareTemplateData(item)"
+            :icon="mdiShare"
+            size="small"
+            color="blue"
+            variant="text"
+          />
+        </template>
+      </v-tooltip>
+      <v-tooltip
+        text="Vorlage löschen"
+        location="top"
+      >
+        <template #activator="{ props }">
+          <v-btn
+            v-bind="props"
+            @click="showDeleteConfirmation(item)"
+            :icon="mdiDelete"
+            size="small"
+            color="red"
+            variant="text"
           />
         </template>
       </v-tooltip>
@@ -103,16 +123,23 @@
 <script setup lang="ts">
 import type { BaseData } from "@/types/basedata/BaseData.ts";
 
-import {mdiAccountGroup, mdiAccountSwitch, mdiDelete, mdiFileDocumentMultiple, mdiPencil, mdiShare} from "@mdi/js";
+import {
+  mdiAccountGroup,
+  mdiAccountSwitch,
+  mdiDelete,
+  mdiFileDocumentMultiple,
+  mdiPencil,
+  mdiShare,
+} from "@mdi/js";
 import { computed, ref } from "vue";
 
-import { useTemplateData } from "@/composables/useTemplateData.ts";
-import {useTemplateDataStore} from "@/stores/templatedata.ts";
-import {useSnackbarStore} from "@/stores/snackbar.ts";
 import YesNoDialog from "@/components/common/YesNoDialog.vue";
-import {useShareData} from "@/composables/useShareData.ts";
-import {isValidBaseData} from "@/utility/validation.ts";
-import {RouteNames} from "@/plugins/router.ts";
+import { useShareData } from "@/composables/useShareData.ts";
+import { useTemplateData } from "@/composables/useTemplateData.ts";
+import { RouteNames } from "@/plugins/router.ts";
+import { useSnackbarStore } from "@/stores/snackbar.ts";
+import { useTemplateDataStore } from "@/stores/templatedata.ts";
+import { isValidBaseData } from "@/utility/validation.ts";
 
 const headers = computed(() => [
   {
@@ -130,15 +157,11 @@ const headers = computed(() => [
     key: "targetSize",
     width: 200,
   },
-  {title: "Aktionen", key: "actions", align: "center", width: 300},
+  { title: "Aktionen", key: "actions", align: "center", width: 300 },
 ]);
 
-const {
-  storedBaseData,
-  selectedBaseData,
-  currentBaseData,
-    isEditMode,
-} = useTemplateData();
+const { storedBaseData, selectedBaseData, currentBaseData, isEditMode } =
+  useTemplateData();
 
 const snackbar = useSnackbarStore();
 const store = useTemplateDataStore();
@@ -180,10 +203,10 @@ function createNewTemplate() {
 }
 
 const { share } = useShareData<BaseData>(
-    true,
-    selectedBaseData,
-    isValidBaseData,
-    currentBaseData,
-    "Die Daten wurden aus dem Link übertragen. ACHTUNG: Erst nach dem Klick auf 'Anlegen' werden diese permanent gespeichert."
+  true,
+  selectedBaseData,
+  isValidBaseData,
+  currentBaseData,
+  "Die Daten wurden aus dem Link übertragen. ACHTUNG: Erst nach dem Klick auf 'Anlegen' werden diese permanent gespeichert."
 );
 </script>

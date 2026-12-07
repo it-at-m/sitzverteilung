@@ -3,8 +3,8 @@ import { createRouter, createWebHashHistory } from "vue-router";
 import AboutView from "@/views/AboutView.vue";
 import CalculationView from "@/views/CalculationView.vue";
 import ImpressView from "@/views/ImpressView.vue";
-import TemplateView from "@/views/TemplateView.vue";
 import TemplateOverview from "@/views/TemplateOverview.vue";
+import TemplateView from "@/views/TemplateView.vue";
 
 export const enum RouteNames {
   ABOUT = "about",

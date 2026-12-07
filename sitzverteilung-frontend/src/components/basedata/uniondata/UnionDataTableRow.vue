@@ -2,51 +2,51 @@
   <tr>
     <td>
       <v-text-field
-          v-model.trim="union.name"
-          ref="nameInputField"
-          :rules="[
+        v-model.trim="union.name"
+        ref="nameInputField"
+        :rules="[
           FieldValidationRules.Required,
           FieldValidationRules.IsUnique(unionNames),
           FieldValidationRules.MaxLength(limitName),
         ]"
-          hide-details="auto"
-          validate-on="input"
-          :error-messages="unionConstellationValidationError"
-          :prefix="UNION_TYPE_PREFIXES[unionType]"
-          @input="editedName"
-          variant="underlined"
-          density="compact"
-          class="py-3"
+        hide-details="auto"
+        validate-on="input"
+        :error-messages="unionConstellationValidationError"
+        :prefix="UNION_TYPE_PREFIXES[unionType]"
+        @input="editedName"
+        variant="underlined"
+        density="compact"
+        class="py-3"
       />
     </td>
 
     <td>
       <v-select
-          v-model="union.groups"
-          :items="groupOptions"
-          item-title="title"
-          item-value="value"
-          label="Parteien auswählen"
-          placeholder="Parteien auswählen"
-          multiple
-          chips
-          closable-chips
-          hide-details="auto"
-          variant="underlined"
-          density="compact"
-          class="py-3"
+        v-model="union.groups"
+        :items="groupOptions"
+        item-title="title"
+        item-value="value"
+        label="Parteien auswählen"
+        placeholder="Parteien auswählen"
+        multiple
+        chips
+        closable-chips
+        hide-details="auto"
+        variant="underlined"
+        density="compact"
+        class="py-3"
       />
     </td>
 
     <td>
       <div class="d-flex justify-center">
         <v-btn
-            @click="deleteUnion"
-            :icon="mdiDelete"
-            size="small"
-            color="red"
-            variant="text"
-            aria-label="Zeile löschen"
+          @click="deleteUnion"
+          :icon="mdiDelete"
+          size="small"
+          color="red"
+          variant="text"
+          aria-label="Zeile löschen"
         />
       </div>
     </td>
@@ -60,10 +60,7 @@ import type { VTextField } from "vuetify/components";
 import { mdiDelete } from "@mdi/js";
 import { computed, useTemplateRef } from "vue";
 
-import {
-  UNION_TYPE_PREFIXES,
-  UnionType,
-} from "@/types/basedata/Union.ts";
+import { UNION_TYPE_PREFIXES, UnionType } from "@/types/basedata/Union.ts";
 import { FieldValidationRules } from "@/utility/validation.ts";
 
 const { unions, groupNames, limitName, unionType } = defineProps<{
@@ -83,15 +80,13 @@ const emit = defineEmits<{
 }>();
 
 const groupOptions = computed(() =>
-    groupNames.map((name, index) => ({
-      title: name,
-      value: index,
-    }))
+  groupNames.map((name, index) => ({
+    title: name,
+    value: index,
+  }))
 );
 
-const unionNames = computed(() =>
-    unions.map((union) => union.name)
-);
+const unionNames = computed(() => unions.map((union) => union.name));
 
 function editedName() {
   emit("editedName");
@@ -109,15 +104,11 @@ const isUniqueConstellation = computed(() => {
   }
 
   const matchingUnions = unions.filter((candidate) => {
-    const candidateGroups = [...candidate.groups].sort(
-        (a, b) => a - b
-    );
+    const candidateGroups = [...candidate.groups].sort((a, b) => a - b);
 
     return (
-        candidateGroups.length === currentGroups.length &&
-        candidateGroups.every(
-            (group, index) => group === currentGroups[index]
-        )
+      candidateGroups.length === currentGroups.length &&
+      candidateGroups.every((group, index) => group === currentGroups[index])
     );
   });
 
@@ -126,8 +117,8 @@ const isUniqueConstellation = computed(() => {
 
 const unionConstellationValidationError = computed(() => {
   return !isUniqueConstellation.value
-      ? "Es existiert bereits ein Eintrag mit identischer Konstellation."
-      : "";
+    ? "Es existiert bereits ein Eintrag mit identischer Konstellation."
+    : "";
 });
 
 function validateNameField() {

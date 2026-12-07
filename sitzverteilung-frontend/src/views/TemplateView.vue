@@ -10,7 +10,9 @@
     />
     <v-row>
       <v-col class="d-flex align-center">
-        <h1 class="mr-5">{{ isEditMode ? "Vorlage bearbeiten" : "Neuanlage" }}</h1>
+        <h1 class="mr-5">
+          {{ isEditMode ? "Vorlage bearbeiten" : "Neuanlage" }}
+        </h1>
         <info-dialog>
           <template #dialog-text>
             <markdown-renderer markdown-file-name="instruction_templates" />
@@ -36,21 +38,21 @@
     </v-row>
     <v-row justify="end">
       <v-btn
-          size="default"
-          variant="text"
-          class="text-capitalize mx-2"
-          :to="RouteNames.TEMPLATES"
+        size="default"
+        variant="text"
+        class="text-capitalize mx-2"
+        :to="RouteNames.TEMPLATES"
       >
         {{ displayCancelButtonText }}
       </v-btn>
       <v-btn
-          @click="updateOrCreateBaseData"
-          size="default"
-          :disabled="((!selectedBaseData || !dirty) && isEditMode) || !isValid"
-          color="green-darken-2"
-          variant="flat"
-          class="text-capitalize mx-2"
-          :to="isEditMode ? RouteNames.DATA : RouteNames.TEMPLATES"
+        @click="updateOrCreateBaseData"
+        size="default"
+        :disabled="((!selectedBaseData || !dirty) && isEditMode) || !isValid"
+        color="green-darken-2"
+        variant="flat"
+        class="text-capitalize mx-2"
+        :to="isEditMode ? RouteNames.DATA : RouteNames.TEMPLATES"
       >
         {{ displayConfirmButtonText }}
       </v-btn>
@@ -58,19 +60,18 @@
   </v-container>
 </template>
 <script setup lang="ts">
-
-import {computed} from "vue";
+import { computed } from "vue";
 
 import BaseDataForm from "@/components/basedata/BaseDataForm.vue";
 import InfoDialog from "@/components/common/InfoDialog.vue";
 import MarkdownRenderer from "@/components/common/MarkdownRenderer.vue";
 import YesNoDialog from "@/components/common/YesNoDialog.vue";
-import {useSaveLeave} from "@/composables/useSaveLeave.ts";
-import {useTemplateData} from "@/composables/useTemplateData.ts";
-import {useSnackbarStore} from "@/stores/snackbar.ts";
-import {useTemplateDataStore} from "@/stores/templatedata.ts";
-import {LimitConfiguration} from "@/utility/validation.ts";
-import {RouteNames} from "@/plugins/router.ts";
+import { useSaveLeave } from "@/composables/useSaveLeave.ts";
+import { useTemplateData } from "@/composables/useTemplateData.ts";
+import { RouteNames } from "@/plugins/router.ts";
+import { useSnackbarStore } from "@/stores/snackbar.ts";
+import { useTemplateDataStore } from "@/stores/templatedata.ts";
+import { LimitConfiguration } from "@/utility/validation.ts";
 
 const store = useTemplateDataStore();
 const snackbar = useSnackbarStore();
@@ -84,7 +85,7 @@ const {
   baseDataFormRef,
   dirty,
   isValid,
-    isEditMode,
+  isEditMode,
 } = useTemplateData();
 
 const saveLeave = useSaveLeave(isDataEntered);
@@ -120,14 +121,10 @@ function updateOrCreateBaseData() {
 }
 
 const displayConfirmButtonText = computed(() =>
-    isEditMode.value
-        ? "Änderung speichern"
-        : "Vorlage anlegen"
+  isEditMode.value ? "Änderung speichern" : "Vorlage anlegen"
 );
 
 const displayCancelButtonText = computed(() =>
-    isEditMode.value
-        ? "Änderung abbrechen"
-        : "Anlage abbrechen"
+  isEditMode.value ? "Änderung abbrechen" : "Anlage abbrechen"
 );
 </script>

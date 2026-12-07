@@ -15,7 +15,6 @@
         ]"
         multi-sort
       >
-
         <template
           v-for="method in methodsToDisplay"
           :key="method"
@@ -150,12 +149,7 @@
 import type { CalculationResult } from "@/types/calculation/internal/CalculationResult.ts";
 import type { ResultData } from "@/types/calculation/ui/ResultData.ts";
 
-import {
-  mdiCheck,
-  mdiClose,
-  mdiHandBackRight,
-  mdiInformation,
-} from "@mdi/js";
+import { mdiCheck, mdiClose, mdiHandBackRight, mdiInformation } from "@mdi/js";
 import { computed } from "vue";
 
 import {

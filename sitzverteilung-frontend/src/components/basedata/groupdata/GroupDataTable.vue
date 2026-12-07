@@ -44,7 +44,7 @@
       </div>
     </template>
 
-    <template #item="{ index}">
+    <template #item="{ index }">
       <group-data-table-row
         v-if="groups[index]"
         v-model="groups[index]"
@@ -88,13 +88,13 @@
       <tr>
         <td :colspan="headers.length">
           <group-data-table-add-row
-              :group-names="groupNames"
-              :disabled="isGroupLimitReached"
-              :limit-name="limitName"
-              :limit-seats="expectedSeats"
-              :limit-votes="limitVotes"
-              @addGroup="addNewGroup"
-              ref="groupDataTableAddRowRef"
+            :group-names="groupNames"
+            :disabled="isGroupLimitReached"
+            :limit-name="limitName"
+            :limit-seats="expectedSeats"
+            :limit-votes="limitVotes"
+            @addGroup="addNewGroup"
+            ref="groupDataTableAddRowRef"
           />
         </td>
       </tr>
@@ -111,7 +111,7 @@
 import type { Group } from "@/types/basedata/Group.ts";
 import type { GroupIndex, Union } from "@/types/basedata/Union.ts";
 
-import {mdiAccountGroup, mdiDelete, mdiSeat, mdiVote} from "@mdi/js";
+import { mdiAccountGroup, mdiDelete, mdiSeat, mdiVote } from "@mdi/js";
 import { useDebounceFn, useTemplateRefsList } from "@vueuse/core";
 import { computed, useTemplateRef, watch } from "vue";
 
@@ -210,12 +210,5 @@ function deleteGroup(index: number) {
   emit("deletedGroup", newLength, [index]);
   groups.value.splice(index, 1);
   validateNameFields();
-}
-
-function getEmptyGroup(): Group {
-  return {
-    name: "",
-    seatsOrVotes: undefined,
-  };
 }
 </script>

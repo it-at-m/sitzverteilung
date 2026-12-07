@@ -28,57 +28,55 @@
             variant="underlined"
           />
           <div class="d-flex align-center ml-auto">
-          <v-btn
-            variant="outlined"
-            color="green"
-            size="default"
-            class="text-capitalize d-flex ml-5"
-            :prepend-icon="mdiContentSave"
-            :disabled="!isExpanded || !isValid"
-            @click="createBaseData"
-            text="Anlegen"
-          />
-          <v-btn
-            @click="toggleExpansion()"
-            :color="isExpanded ? 'red-darken-2' : 'green-darken-3'"
-            variant="outlined"
-            size="default"
-            class="text-capitalize ml-5"
-            :prepend-icon="isExpanded ? mdiClose : mdiContentSaveEdit"
-            :text="isExpanded ? 'Schließen' : 'Ändern'"
-          />
-              <v-btn
-                variant="outlined"
-                color="light-blue-darken-3"
-                size="default"
-                class="text-capitalize mx-3"
-                :prepend-icon="mdiShare"
-                :disabled="!hasValidCalculationData"
-                @click="share"
-                text="Ergebnisse teilen"
-              />
-            <v-menu
-                open-on-hover
-            >
+            <v-btn
+              variant="outlined"
+              color="green"
+              size="default"
+              class="text-capitalize d-flex ml-5"
+              :prepend-icon="mdiContentSave"
+              :disabled="!isExpanded || !isValid"
+              @click="createBaseData"
+              text="Anlegen"
+            />
+            <v-btn
+              @click="toggleExpansion()"
+              :color="isExpanded ? 'red-darken-2' : 'green-darken-3'"
+              variant="outlined"
+              size="default"
+              class="text-capitalize ml-5"
+              :prepend-icon="isExpanded ? mdiClose : mdiContentSaveEdit"
+              :text="isExpanded ? 'Schließen' : 'Ändern'"
+            />
+            <v-btn
+              variant="outlined"
+              color="light-blue-darken-3"
+              size="default"
+              class="text-capitalize mx-3"
+              :prepend-icon="mdiShare"
+              :disabled="!hasValidCalculationData"
+              @click="share"
+              text="Ergebnisse teilen"
+            />
+            <v-menu open-on-hover>
               <template v-slot:activator="{ props }">
                 <v-btn
-                    v-bind="props"
-                    variant="flat"
-                    color="light-blue-darken-3"
-                    size="default"
-                    class="text-capitalize mx-1"
-                    :prepend-icon="mdiDownload"
-                    :disabled="!hasValidCalculationData"
-                    text="Download"
+                  v-bind="props"
+                  variant="flat"
+                  color="light-blue-darken-3"
+                  size="default"
+                  class="text-capitalize mx-1"
+                  :prepend-icon="mdiDownload"
+                  :disabled="!hasValidCalculationData"
+                  text="Download"
                 />
               </template>
               <v-list>
                 <v-list-item
-                    v-for="(download, index) in downloads"
-                    :key="index"
-                    :value="index"
-                    :prepend-icon="mdiDownload"
-                    @click="handleDownload(index)"
+                  v-for="(download, index) in downloads"
+                  :key="index"
+                  :value="index"
+                  :prepend-icon="mdiDownload"
+                  @click="handleDownload(index)"
                 >
                   <v-list-item-title>{{ download }}</v-list-item-title>
                 </v-list-item>
@@ -112,14 +110,12 @@
       :show-name-column="false"
       are-fields-required
     />
-      <div class="d-flex align-center ga-2">
-            <span class ="font-weight-bold px-4">
-              Ausschussgröße:
-            </span>
-        <span>
-              {{ currentBaseData.targetSize }}
-            </span>
-      </div>
+    <div class="d-flex align-center ga-2">
+      <span class="font-weight-bold px-4"> Ausschussgröße: </span>
+      <span>
+        {{ currentBaseData.targetSize }}
+      </span>
+    </div>
     <result-table
       class="mt-2"
       :calculation-result="calculationResult"
@@ -137,7 +133,8 @@ import type { BaseData } from "@/types/basedata/BaseData.ts";
 import {
   mdiClose,
   mdiContentSave,
-  mdiContentSaveEdit, mdiDownload,
+  mdiContentSaveEdit,
+  mdiDownload,
   mdiShare,
 } from "@mdi/js";
 import { useToggle } from "@vueuse/core";
@@ -191,7 +188,7 @@ const isAtLeastTwoGroups = computed(
   () => (currentBaseData.value?.groups?.length ?? 0) >= 2
 );
 
-const downloads = ["Übersicht-PDF", "Detail-PDFs"]
+const downloads = ["Übersicht-PDF", "Detail-PDFs"];
 
 const hasValidCalculationData = computed(() => {
   return (
@@ -294,7 +291,7 @@ const handleDownload = (index: number) => {
   if (index === 0) {
     downloadResultPdf();
   } else if (index === 1) {
-        downloadAllPdfs();
-    }
-}
+    downloadAllPdfs();
+  }
+};
 </script>

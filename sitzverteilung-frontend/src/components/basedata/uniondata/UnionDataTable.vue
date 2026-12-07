@@ -1,19 +1,19 @@
 <template>
   <v-data-table
-      :headers="headers as any"
-      :items="unions"
-      hide-default-footer
-      no-filter
-      disable-sort
-      density="compact"
-      :no-data-text="`Es wurden noch keine ${dataTableTitle} hinzugefügt.`"
-      items-per-page="-1"
+    :headers="headers as any"
+    :items="unions"
+    hide-default-footer
+    no-filter
+    disable-sort
+    density="compact"
+    :no-data-text="`Es wurden noch keine ${dataTableTitle} hinzugefügt.`"
+    items-per-page="-1"
   >
     <template #top>
       <v-toolbar
-          density="compact"
-          flat
-          class="px-2"
+        density="compact"
+        flat
+        class="px-2"
       >
         <template #prepend>
           <p class="text-subtitle-1 font-weight-bold">
@@ -23,12 +23,12 @@
 
         <template #append>
           <v-btn
-              @click="addUnion()"
-              :prepend-icon="mdiPlus"
-              variant="flat"
-              color="green-lighten-3"
-              size="small"
-              class="text-capitalize mx-2"
+            @click="addUnion()"
+            :prepend-icon="mdiPlus"
+            variant="flat"
+            color="green-lighten-3"
+            size="small"
+            class="text-capitalize mx-2"
           >
             {{ addUnionType }}
           </v-btn>
@@ -38,29 +38,35 @@
 
     <template #header.name="{ column }">
       <div class="d-flex">
-        <v-icon :icon="mdiLabel" class="mx-1" />
+        <v-icon
+          :icon="mdiLabel"
+          class="mx-1"
+        />
         <p>{{ column.title }}</p>
       </div>
     </template>
 
     <template #header.groups="{ column }">
       <div class="d-flex">
-        <v-icon :icon="mdiAccountGroup" class="mx-1" />
+        <v-icon
+          :icon="mdiAccountGroup"
+          class="mx-1"
+        />
         <p>{{ column.title }}</p>
       </div>
     </template>
 
     <template #item="{ index }">
       <union-data-table-row
-          v-if="unions[index]"
-          v-model="unions[index]"
-          :ref="unionDataTableRowsRef.set"
-          :unions="unions"
-          :union-type="unionType"
-          :group-names="groupNames"
-          :limit-name="limitName"
-          @edited-name="validateNameFields"
-          @delete="deleteUnion(index)"
+        v-if="unions[index]"
+        v-model="unions[index]"
+        :ref="unionDataTableRowsRef.set"
+        :unions="unions"
+        :union-type="unionType"
+        :group-names="groupNames"
+        :limit-name="limitName"
+        @edited-name="validateNameFields"
+        @delete="deleteUnion(index)"
       />
     </template>
   </v-data-table>
@@ -69,17 +75,8 @@
 <script setup lang="ts">
 import type { GroupIndex, Union } from "@/types/basedata/Union.ts";
 
-import {
-  mdiAccountGroup,
-  mdiLabel,
-  mdiPlus,
-} from "@mdi/js";
-
-import {
-  useDebounceFn,
-  useTemplateRefsList,
-} from "@vueuse/core";
-
+import { mdiAccountGroup, mdiLabel, mdiPlus } from "@mdi/js";
+import { useDebounceFn, useTemplateRefsList } from "@vueuse/core";
 import { computed, nextTick } from "vue";
 
 import UnionDataTableRow from "@/components/basedata/uniondata/UnionDataTableRow.vue";
@@ -113,24 +110,21 @@ const headers = computed(() => [
 ]);
 
 const dataTableTitle = computed(() =>
-    props.unionType === UnionType.FRACTION
-        ? "Fraktionsgemeinschaften"
-        : "Ausschussgemeinschaften"
+  props.unionType === UnionType.FRACTION
+    ? "Fraktionsgemeinschaften"
+    : "Ausschussgemeinschaften"
 );
 
 const addUnionType = computed(() =>
-    props.unionType === UnionType.FRACTION
-        ? "Fraktionsgemeinschaft anlegen"
-        : "Ausschussgemeinschaft anlegen"
+  props.unionType === UnionType.FRACTION
+    ? "Fraktionsgemeinschaft anlegen"
+    : "Ausschussgemeinschaft anlegen"
 );
 
-const unionDataTableRowsRef =
-    useTemplateRefsList<typeof UnionDataTableRow>();
+const unionDataTableRowsRef = useTemplateRefsList<typeof UnionDataTableRow>();
 
 const validateNameFields = useDebounceFn(() => {
-  unionDataTableRowsRef.value.forEach((rowRef) =>
-      rowRef.validateNameField()
-  );
+  unionDataTableRowsRef.value.forEach((rowRef) => rowRef.validateNameField());
 }, 1000);
 
 function addUnion(selectedIndexes: GroupIndex[] = []) {
@@ -150,31 +144,21 @@ function addUnion(selectedIndexes: GroupIndex[] = []) {
 }
 
 function deleteUnion(idx: number) {
-  unions.value = unions.value.filter(
-      (_, index) => index !== idx
-  );
+  unions.value = unions.value.filter((_, index) => index !== idx);
 }
 
 function updateGroupReferencesOnRemoval(
-    newGroupSize: number,
-    removeList: GroupIndex[]
+  newGroupSize: number,
+  removeList: GroupIndex[]
 ) {
-  const sortedRemoveList = [...removeList].sort(
-      (a, b) => b - a
-  );
+  const sortedRemoveList = [...removeList].sort((a, b) => b - a);
 
   unions.value.forEach((union) => {
     union.groups = union.groups
-        .map((groupIdx) =>
-            sortedRemoveList.reduce(
-                (a, rem) => (a > rem ? a - 1 : a),
-                groupIdx
-            )
-        )
-        .filter(
-            (groupIdx) =>
-                groupIdx >= 0 && groupIdx < newGroupSize
-        );
+      .map((groupIdx) =>
+        sortedRemoveList.reduce((a, rem) => (a > rem ? a - 1 : a), groupIdx)
+      )
+      .filter((groupIdx) => groupIdx >= 0 && groupIdx < newGroupSize);
   });
 }
 
