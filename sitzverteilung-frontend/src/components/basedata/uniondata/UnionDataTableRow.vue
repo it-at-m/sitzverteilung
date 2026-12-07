@@ -24,6 +24,7 @@
       <v-select
         v-model="union.groups"
         :items="groupOptions"
+        :rules="twoGroupsSelected"
         item-title="title"
         item-value="value"
         label="Parteien auswählen"
@@ -79,12 +80,17 @@ const emit = defineEmits<{
   delete: [];
 }>();
 
-const groupOptions = computed(() =>
-  groupNames.map((name, index) => ({
-    title: name,
-    value: index,
-  }))
-);
+const groupOptions = computed(() => {
+  const selected = new Set(union.value.groups);
+  const used = new Set(unions.flatMap((item) => item.groups));
+
+  return groupNames
+    .map((name, index) => ({
+      title: name,
+      value: index,
+    }))
+    .filter((option) => selected.has(option.value) || !used.has(option.value));
+});
 
 const unionNames = computed(() => unions.map((union) => union.name));
 
@@ -132,6 +138,12 @@ function focusNameField() {
 function resetValidation() {
   nameInputField.value?.resetValidation();
 }
+
+const twoGroupsSelected = [
+  (groups: unknown) =>
+    (Array.isArray(groups) && groups.length >= 2) ||
+    "Mind. 2 Einträge auswählen",
+];
 
 defineExpose({
   validateNameField,

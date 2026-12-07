@@ -191,6 +191,8 @@ function deleteTemplate(baseData: BaseData | null) {
 }
 
 function shareTemplateData(baseData: BaseData) {
+  selectedBaseData.value = null;
+  isEditMode.value = false;
   selectedBaseData.value = baseData;
   share();
 }
@@ -210,6 +212,7 @@ const { share } = useShareData<BaseData>(
   selectedBaseData,
   isValidBaseData,
   currentBaseData,
-  "Die Daten wurden aus dem Link übertragen. ACHTUNG: Erst nach dem Klick auf 'Anlegen' werden diese permanent gespeichert."
+  "Die Daten wurden aus dem Link übertragen. ACHTUNG: Erst nach dem Klick auf 'Anlegen' werden diese permanent gespeichert.",
+  false
 );
 </script>

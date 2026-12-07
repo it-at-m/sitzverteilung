@@ -30,7 +30,9 @@
           :limit-groups="LimitConfiguration.limitGroups"
           :limit-committee-size="LimitConfiguration.limitCommitteeSize"
           :limit-votes="LimitConfiguration.limitVotes"
-          :selected-base-data-name="selectedBaseData?.name"
+          :selected-base-data-name="
+            isEditMode ? selectedBaseData?.name : undefined
+          "
           :base-data-names="baseDataNames"
           :show-name-column="true"
         />
@@ -52,7 +54,6 @@
         color="green-darken-2"
         variant="flat"
         class="text-capitalize mx-2"
-        :to="isEditMode ? RouteNames.DATA : RouteNames.TEMPLATES"
       >
         {{ displayConfirmButtonText }}
       </v-btn>
@@ -61,6 +62,7 @@
 </template>
 <script setup lang="ts">
 import { computed } from "vue";
+import { useRouter } from "vue-router";
 
 import BaseDataForm from "@/components/basedata/BaseDataForm.vue";
 import InfoDialog from "@/components/common/InfoDialog.vue";
@@ -101,22 +103,35 @@ function updateBaseData() {
   }
 }
 
-function createBaseData() {
-  if (currentBaseData.value) {
-    const copy = JSON.parse(JSON.stringify(currentBaseData.value));
-    store.addBaseData(copy);
+const router = useRouter();
+
+function createBaseData(): boolean {
+  const copy = JSON.parse(JSON.stringify(currentBaseData.value));
+
+  if (store.baseDatas.some((data) => data.name === copy.name)) {
     snackbar.showMessage({
-      message: `Die Vorlage '${copy.name}' wurde angelegt.`,
+      message: `Die Vorlage '${copy.name}' existiert bereits.`,
     });
-    selectedBaseData.value = copy;
+    return false;
   }
+
+  store.addBaseData(copy);
+  snackbar.showMessage({
+    message: `Die Vorlage '${copy.name}' wurde angelegt.`,
+  });
+  selectedBaseData.value = copy;
+  return true;
 }
 
 function updateOrCreateBaseData() {
+  if (!isValid.value) return;
+
   if (isEditMode.value) {
+    if (!selectedBaseData.value || !dirty.value) return;
     updateBaseData();
-  } else {
-    createBaseData();
+    void router.push({ name: RouteNames.DATA });
+  } else if (createBaseData()) {
+    void router.push({ name: RouteNames.TEMPLATES });
   }
 }
 

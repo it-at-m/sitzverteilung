@@ -194,7 +194,8 @@ const hasValidCalculationData = computed(() => {
   return (
     isValid.value &&
     isAtLeastTwoGroups.value &&
-    !!currentBaseData.value.targetSize
+    !!currentBaseData.value.targetSize &&
+    currentBaseData.value.unions.every((union) => union.groups.length >= 2)
   );
 });
 
