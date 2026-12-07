@@ -182,7 +182,7 @@ const { share } = useShareData<BaseData>(
   isValidCalculationData,
   currentBaseData,
   "Die Daten wurden erfolgreich aus dem Link übertragen.",
-    true
+  true
 );
 
 const isAtLeastTwoGroups = computed(
