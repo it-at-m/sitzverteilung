@@ -42,7 +42,7 @@
       <v-btn
         size="default"
         variant="text"
-        class="text-capitalize mx-2"
+        class="text-none mx-2"
         :to="RouteNames.TEMPLATES"
       >
         {{ displayCancelButtonText }}
@@ -53,7 +53,7 @@
         :disabled="((!selectedBaseData || !dirty) && isEditMode) || !isValid"
         color="green-darken-2"
         variant="flat"
-        class="text-capitalize mx-2"
+        class="text-none mx-2"
       >
         {{ displayConfirmButtonText }}
       </v-btn>
@@ -136,7 +136,7 @@ function updateOrCreateBaseData() {
 }
 
 const displayConfirmButtonText = computed(() =>
-  isEditMode.value ? "Änderung speichern" : "Vorlage anlegen"
+  isEditMode.value ? "Änderung speichern" : "+ Neue Vorlage anlegen"
 );
 
 const displayCancelButtonText = computed(() =>

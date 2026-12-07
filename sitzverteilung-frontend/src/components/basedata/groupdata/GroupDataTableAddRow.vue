@@ -7,7 +7,7 @@
         :disabled="disabled"
         color="green-lighten-3"
         size="small"
-        class="text-capitalize mx-2"
+        class="text-none mx-2"
         text="+ Weitere Partei/ Gruppen/ Einzelmitglieder hinzufügen"
       />
     </div>

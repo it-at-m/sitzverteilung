@@ -16,9 +16,23 @@
     hide-default-footer
     disable-sort
     density="compact"
-    no-data-text="Es wurden noch keine Vorlagen hinzugefügt."
     items-per-page="-1"
   >
+    <template #no-data>
+      <div class="d-flex flex-column align-center pa-6">
+        <span class="text-h4 font-weight-bold mb-4">
+          Es wurden noch keine Vorlagen angelegt.
+        </span>
+        <v-btn
+          text="+ Neue Vorlage anlegen"
+          class="text-none"
+          color="green-darken-1"
+          variant="flat"
+          :to="{ name: RouteNames.DATA }"
+          @click="createNewTemplate"
+        />
+      </div>
+    </template>
     <template #top>
       <v-toolbar
         density="compact"
@@ -30,7 +44,7 @@
         </template>
         <v-btn
           text="+ Neue Vorlage anlegen"
-          class="text-capitalize"
+          class="text-none"
           color="green-darken-1"
           variant="flat"
           :to="{ name: RouteNames.DATA }"

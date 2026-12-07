@@ -28,7 +28,7 @@
             variant="flat"
             color="green-lighten-3"
             size="small"
-            class="text-capitalize mx-2"
+            class="text-none mx-2"
           >
             {{ addUnionType }}
           </v-btn>
