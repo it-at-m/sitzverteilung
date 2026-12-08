@@ -19,25 +19,26 @@
         class="py-3"
       />
     </td>
+
     <td>
-      <v-chip-group column>
-        <v-chip
-          v-for="groupIdx in union.groups"
-          :key="groupIdx"
-          :text="groupNames[groupIdx]"
-          variant="flat"
-          :ripple="false"
-          label
-        >
-          <template #close>
-            <v-icon
-              :icon="mdiDelete"
-              @click.stop="removeGroup(groupIdx)"
-            />
-          </template>
-        </v-chip>
-      </v-chip-group>
+      <v-select
+        v-model="union.groups"
+        :items="groupOptions"
+        :rules="twoGroupsSelected"
+        item-title="title"
+        item-value="value"
+        label="Parteien auswählen"
+        placeholder="Parteien auswählen"
+        multiple
+        chips
+        closable-chips
+        hide-details="auto"
+        variant="underlined"
+        density="compact"
+        class="py-3"
+      />
     </td>
+
     <td>
       <div class="d-flex justify-center">
         <v-btn
@@ -69,7 +70,6 @@ const { unions, groupNames, limitName, unionType } = defineProps<{
   groupNames: string[];
   limitName: number;
 }>();
-const unionNames = computed(() => unions.map((union) => union.name));
 
 const union = defineModel<Union>({ required: true });
 
@@ -78,8 +78,21 @@ const nameInputField = useTemplateRef<VTextField>("nameInputField");
 const emit = defineEmits<{
   editedName: [];
   delete: [];
-  removeGroup: [groupIdx: number];
 }>();
+
+const groupOptions = computed(() => {
+  const selected = new Set(union.value.groups);
+  const used = new Set(unions.flatMap((item) => item.groups));
+
+  return groupNames
+    .map((name, index) => ({
+      title: name,
+      value: index,
+    }))
+    .filter((option) => selected.has(option.value) || !used.has(option.value));
+});
+
+const unionNames = computed(() => unions.map((union) => union.name));
 
 function editedName() {
   emit("editedName");
@@ -89,24 +102,21 @@ function deleteUnion() {
   emit("delete");
 }
 
-function removeGroup(groupIdx: number) {
-  emit("removeGroup", groupIdx);
-}
-
-function validateNameField() {
-  nameInputField.value?.validate();
-}
-
-function focusNameField() {
-  nameInputField.value?.focus();
-}
-
 const isUniqueConstellation = computed(() => {
-  const search = JSON.stringify(union.value.groups);
+  const currentGroups = [...union.value.groups].sort((a, b) => a - b);
 
-  const matchingUnions = unions.filter(
-    (union) => JSON.stringify(union.groups) === search
-  );
+  if (currentGroups.length === 0) {
+    return true;
+  }
+
+  const matchingUnions = unions.filter((candidate) => {
+    const candidateGroups = [...candidate.groups].sort((a, b) => a - b);
+
+    return (
+      candidateGroups.length === currentGroups.length &&
+      candidateGroups.every((group, index) => group === currentGroups[index])
+    );
+  });
 
   return matchingUnions.length < 2;
 });
@@ -117,9 +127,23 @@ const unionConstellationValidationError = computed(() => {
     : "";
 });
 
+function validateNameField() {
+  nameInputField.value?.validate();
+}
+
+function focusNameField() {
+  nameInputField.value?.focus();
+}
+
 function resetValidation() {
   nameInputField.value?.resetValidation();
 }
+
+const twoGroupsSelected = [
+  (groups: unknown) =>
+    (Array.isArray(groups) && groups.length >= 2) ||
+    "Mind. 2 Einträge auswählen",
+];
 
 defineExpose({
   validateNameField,

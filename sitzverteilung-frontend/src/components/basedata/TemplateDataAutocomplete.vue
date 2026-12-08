@@ -18,6 +18,7 @@
     density="comfortable"
     autocomplete="off"
     no-data-text="Keine passende Vorlage gefunden"
+    max-width="400"
   >
     <template #item="{ props }">
       <v-list-item v-bind="props">

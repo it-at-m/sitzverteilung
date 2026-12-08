@@ -1,6 +1,5 @@
 <template>
   <tr class="bg-primary">
-    <td />
     <td>
       <p class="font-weight-bold">
         Gesamtanzahl: {{ numberFormatter(amountOfGroups)

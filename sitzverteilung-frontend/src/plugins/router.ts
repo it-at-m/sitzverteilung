@@ -3,6 +3,7 @@ import { createRouter, createWebHashHistory } from "vue-router";
 import AboutView from "@/views/AboutView.vue";
 import CalculationView from "@/views/CalculationView.vue";
 import ImpressView from "@/views/ImpressView.vue";
+import TemplateOverview from "@/views/TemplateOverview.vue";
 import TemplateView from "@/views/TemplateView.vue";
 
 export const enum RouteNames {
@@ -10,6 +11,7 @@ export const enum RouteNames {
   DATA = "data",
   CALCULATION = "calculation",
   IMPRESS = "impress",
+  TEMPLATES = "templates",
 }
 
 const routes = [
@@ -17,6 +19,11 @@ const routes = [
     path: "/data",
     name: RouteNames.DATA,
     component: TemplateView,
+  },
+  {
+    path: "/templates",
+    name: RouteNames.TEMPLATES,
+    component: TemplateOverview,
   },
   {
     path: "/about",

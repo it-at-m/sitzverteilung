@@ -5,6 +5,7 @@ import { nextTick, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { STATUS_INDICATORS } from "@/constants.ts";
+import { RouteNames } from "@/plugins/router.ts";
 import { useSnackbarStore } from "@/stores/snackbar.ts";
 import {
   writeToUrlParam,
@@ -16,7 +17,8 @@ export function useShareData<T>(
   selectedData: Ref<T | null>,
   isValid: (data: T) => boolean,
   importTarget: Ref<T | null>,
-  importMessage: string
+  importMessage: string,
+  useImporter: boolean
 ) {
   const { copy, isSupported } = useClipboard();
   const route = useRoute();
@@ -40,7 +42,7 @@ export function useShareData<T>(
         );
 
         const shareUrl = router.resolve({
-          path: route.path,
+          path: RouteNames.DATA,
           query: { ...route.query, import: importParam },
         }).href;
         const fullShareUrl = new URL(
@@ -60,44 +62,46 @@ export function useShareData<T>(
     }
   };
 
-  watch(
-    () => route.query.import,
-    async (newImport) => {
-      const importParam = Array.isArray(newImport)
-        ? (newImport[0]?.toString() ?? "")
-        : (newImport?.toString() ?? "");
-      if (importParam) {
-        try {
-          const data = await writeUrlParamToObject<T>(importParam);
-          if (!isValid(data)) {
+  if (useImporter) {
+    watch(
+      () => route.query.import,
+      async (newImport) => {
+        const importParam = Array.isArray(newImport)
+          ? (newImport[0]?.toString() ?? "")
+          : (newImport?.toString() ?? "");
+        if (importParam) {
+          try {
+            const data = await writeUrlParamToObject<T>(importParam);
+            if (!isValid(data)) {
+              snackbar.showMessage({
+                message: "Die Daten im Link sind ungültig.",
+                level: STATUS_INDICATORS.ERROR,
+              });
+            } else {
+              if (resetSelectedData) {
+                selectedData.value = null;
+              }
+              await nextTick(() => {
+                importTarget.value = data;
+              });
+              snackbar.showMessage({
+                message: importMessage,
+              });
+            }
+          } catch {
             snackbar.showMessage({
               message: "Die Daten im Link sind ungültig.",
               level: STATUS_INDICATORS.ERROR,
             });
-          } else {
-            if (resetSelectedData) {
-              selectedData.value = null;
-            }
-            await nextTick(() => {
-              importTarget.value = data;
-            });
-            snackbar.showMessage({
-              message: importMessage,
-            });
           }
-        } catch {
-          snackbar.showMessage({
-            message: "Die Daten im Link sind ungültig.",
-            level: STATUS_INDICATORS.ERROR,
-          });
         }
-      }
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { import: _, ...nextQuery } = route.query;
-      await router.replace({ path: route.path, query: nextQuery });
-    },
-    { immediate: true }
-  );
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { import: _, ...nextQuery } = route.query;
+        await router.replace({ path: route.path, query: nextQuery });
+      },
+      { immediate: true }
+    );
+  }
 
   return { share };
 }

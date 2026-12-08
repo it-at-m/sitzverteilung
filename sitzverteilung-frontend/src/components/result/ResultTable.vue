@@ -15,34 +15,6 @@
         ]"
         multi-sort
       >
-        <template v-slot:[`header.constellation`]>
-          <div class="d-flex align-center justify-space-between">
-            <div class="d-flex flex-column">
-              <v-btn
-                size="small"
-                v-if="!methodToDisplay"
-                :prepend-icon="mdiDownload"
-                text="Übersicht-PDF"
-                class="my-1"
-                :disabled="!calculationResult"
-                variant="flat"
-                color="primary"
-                @click="emit('clickedDownloadResultPdf')"
-              />
-              <v-btn
-                size="small"
-                v-if="!methodToDisplay"
-                :prepend-icon="mdiDownload"
-                text="Detail-PDFs"
-                class="my-1"
-                :disabled="!calculationResult"
-                variant="flat"
-                color="primary"
-                @click="emit('clickedDownloadAllPdfs')"
-              />
-            </div>
-          </div>
-        </template>
         <template
           v-for="method in methodsToDisplay"
           :key="method"
@@ -60,7 +32,7 @@
                 :disabled="!mappedResult.length"
                 @click="emit('clickedCalculationMethod', method)"
                 :text="column.title"
-                class="my-3"
+                class="text-none my-3"
                 :prepend-icon="mdiInformation"
                 variant="flat"
                 color="primary"
@@ -177,13 +149,7 @@
 import type { CalculationResult } from "@/types/calculation/internal/CalculationResult.ts";
 import type { ResultData } from "@/types/calculation/ui/ResultData.ts";
 
-import {
-  mdiCheck,
-  mdiClose,
-  mdiDownload,
-  mdiHandBackRight,
-  mdiInformation,
-} from "@mdi/js";
+import { mdiCheck, mdiClose, mdiHandBackRight, mdiInformation } from "@mdi/js";
 import { computed } from "vue";
 
 import {
@@ -314,7 +280,5 @@ function generateValidationText(
 
 const emit = defineEmits<{
   clickedCalculationMethod: [calculationMethod: CalculationMethod];
-  clickedDownloadResultPdf: [];
-  clickedDownloadAllPdfs: [];
 }>();
 </script>

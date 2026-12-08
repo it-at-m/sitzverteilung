@@ -16,7 +16,22 @@
         class="px-2"
       >
         <template #prepend>
-          <p class="text-subtitle-1 font-weight-bold">{{ dataTableTitle }}</p>
+          <p class="text-subtitle-1 font-weight-bold">
+            {{ dataTableTitle }}
+          </p>
+        </template>
+
+        <template #append>
+          <v-btn
+            @click="addUnion()"
+            :prepend-icon="mdiPlus"
+            variant="flat"
+            color="green-lighten-3"
+            size="small"
+            class="text-none mx-2"
+          >
+            {{ addUnionType }}
+          </v-btn>
         </template>
       </v-toolbar>
     </template>
@@ -52,7 +67,6 @@
         :limit-name="limitName"
         @edited-name="validateNameFields"
         @delete="deleteUnion(index)"
-        @remove-group="(groupIdx) => removeGroup(index, groupIdx)"
       />
     </template>
   </v-data-table>
@@ -61,12 +75,20 @@
 <script setup lang="ts">
 import type { GroupIndex, Union } from "@/types/basedata/Union.ts";
 
-import { mdiAccountGroup, mdiLabel } from "@mdi/js";
+import { mdiAccountGroup, mdiLabel, mdiPlus } from "@mdi/js";
 import { useDebounceFn, useTemplateRefsList } from "@vueuse/core";
 import { computed, nextTick } from "vue";
 
 import UnionDataTableRow from "@/components/basedata/uniondata/UnionDataTableRow.vue";
 import { UnionType } from "@/types/basedata/Union.ts";
+
+const props = defineProps<{
+  groupNames: string[];
+  unionType: UnionType;
+  limitName: number;
+}>();
+
+const unions = defineModel<Union[]>({ required: true });
 
 const headers = computed(() => [
   {
@@ -79,21 +101,25 @@ const headers = computed(() => [
     key: "groups",
     width: 250,
   },
-  { title: "Aktionen", key: "actions", align: "center", width: 100 },
+  {
+    title: "Aktionen",
+    key: "actions",
+    align: "center",
+    width: 100,
+  },
 ]);
+
 const dataTableTitle = computed(() =>
-  props.unionType == UnionType.FRACTION
+  props.unionType === UnionType.FRACTION
     ? "Fraktionsgemeinschaften"
     : "Ausschussgemeinschaften"
 );
 
-const props = defineProps<{
-  groupNames: string[];
-  unionType: UnionType;
-  limitName: number;
-}>();
-
-const unions = defineModel<Union[]>({ required: true });
+const addUnionType = computed(() =>
+  props.unionType === UnionType.FRACTION
+    ? "Fraktionsgemeinschaft anlegen"
+    : "Ausschussgemeinschaft anlegen"
+);
 
 const unionDataTableRowsRef = useTemplateRefsList<typeof UnionDataTableRow>();
 
@@ -101,16 +127,19 @@ const validateNameFields = useDebounceFn(() => {
   unionDataTableRowsRef.value.forEach((rowRef) => rowRef.validateNameField());
 }, 1000);
 
-function addUnion(selectedIndexes: GroupIndex[]) {
-  const sorted = selectedIndexes.sort();
+function addUnion(selectedIndexes: GroupIndex[] = []) {
+  const sorted = [...selectedIndexes].sort((a, b) => a - b);
+
   const newUnion: Union = {
     name: "",
     unionType: props.unionType,
     groups: sorted,
   };
+
   unions.value = [...unions.value, newUnion];
+
   nextTick(() => {
-    unionDataTableRowsRef.value?.at(-1)?.focusNameField();
+    unionDataTableRowsRef.value.at(-1)?.focusNameField();
   });
 }
 
@@ -118,24 +147,12 @@ function deleteUnion(idx: number) {
   unions.value = unions.value.filter((_, index) => index !== idx);
 }
 
-function removeGroup(unionIdx: number, groupIdx: GroupIndex) {
-  const union = unions.value[unionIdx];
-  if (union) {
-    const remainingGroups = union.groups.filter((group) => group !== groupIdx);
-    if (remainingGroups.length < 2) {
-      deleteUnion(unionIdx);
-    } else {
-      union.groups = remainingGroups;
-      unions.value[unionIdx] = union;
-    }
-  }
-}
-
 function updateGroupReferencesOnRemoval(
   newGroupSize: number,
   removeList: GroupIndex[]
 ) {
-  const sortedRemoveList = removeList.sort((a, b) => b - a);
+  const sortedRemoveList = [...removeList].sort((a, b) => b - a);
+
   unions.value.forEach((union) => {
     union.groups = union.groups
       .map((groupIdx) =>
