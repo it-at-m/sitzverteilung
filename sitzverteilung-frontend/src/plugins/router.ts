@@ -43,7 +43,7 @@ const routes = [
     component: ImpressView,
     meta: {},
   },
-  { path: "/:catchAll(.*)*", redirect: "/data" }, // CatchAll route
+  { path: "/:catchAll(.*)*", redirect: "/templates" }, // CatchAll route
 ];
 
 const router = createRouter({
