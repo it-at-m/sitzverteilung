@@ -74,7 +74,7 @@ defineExpose({
 
 function getEmptyGroup(): Group {
   return {
-    name: "",
+    name: "Neue Partei",
     seatsOrVotes: undefined,
   };
 }

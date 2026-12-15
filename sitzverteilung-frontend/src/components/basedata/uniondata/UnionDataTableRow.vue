@@ -25,10 +25,11 @@
         v-model="union.groups"
         :items="groupOptions"
         :rules="twoGroupsSelected"
+        no-data-text="Keine Einträge vorhanden"
         item-title="title"
         item-value="value"
-        label="Parteien auswählen"
-        placeholder="Parteien auswählen"
+        label="Einträge auswählen"
+        placeholder="Einträge auswählen"
         multiple
         chips
         closable-chips
