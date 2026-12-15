@@ -17,7 +17,7 @@
 <script setup lang="ts">
 import type { Group } from "@/types/basedata/Group.ts";
 
-import { ref, useTemplateRef, watch } from "vue";
+import { nextTick, ref, useTemplateRef, watch } from "vue";
 
 import GroupDataTableRow from "@/components/basedata/groupdata/GroupDataTableRow.vue";
 
@@ -25,7 +25,7 @@ const groupDataTableRowRef = useTemplateRef<typeof GroupDataTableRow>(
   "groupDataTableRowRef"
 );
 
-const { disabled = false } = defineProps<{
+const { groupNames, disabled = false } = defineProps<{
   disabled?: boolean;
   groupNames: string[];
   limitName: number;
@@ -39,9 +39,12 @@ const emit = defineEmits<{
   addGroup: [group: Group];
 }>();
 
-function addGroup() {
+async function addGroup() {
   resetValidation();
   emit("addGroup", newGroup.value);
+
+  await nextTick();
+
   newGroup.value = getEmptyGroup();
 }
 
@@ -73,8 +76,12 @@ defineExpose({
 });
 
 function getEmptyGroup(): Group {
+  let index = 1;
+  while (groupNames.some((group) => group === `Neue Partei ${index}`)) {
+    index++;
+  }
   return {
-    name: "",
+    name: "Neue Partei " + index,
     seatsOrVotes: undefined,
   };
 }
