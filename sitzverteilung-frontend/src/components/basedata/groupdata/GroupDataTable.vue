@@ -113,7 +113,7 @@ import type { GroupIndex, Union } from "@/types/basedata/Union.ts";
 
 import { mdiAccountGroup, mdiDelete, mdiSeat, mdiVote } from "@mdi/js";
 import { useDebounceFn, useTemplateRefsList } from "@vueuse/core";
-import {computed, nextTick, useTemplateRef, watch} from "vue";
+import { computed, nextTick, useTemplateRef, watch } from "vue";
 
 import GroupDataTableAddRow from "@/components/basedata/groupdata/GroupDataTableAddRow.vue";
 import GroupDataTableRow from "@/components/basedata/groupdata/GroupDataTableRow.vue";
