@@ -19,6 +19,7 @@
           class="my-2"
           :calculation-result="calculationResult"
           :method-to-display="calculationMethod"
+          :show-seats="!!committeeSize"
         />
         <p class="mb-3">
           <b

@@ -65,7 +65,7 @@
               <template #activator="{ props }">
                 <span
                   v-bind="props"
-                  tabindex="0"
+                  :tabindex="isSingleDeletionDisabled(index) ? 0 : -1"
                 >
                   <v-btn
                     @click="deleteGroup(index)"
@@ -113,7 +113,7 @@ import type { GroupIndex, Union } from "@/types/basedata/Union.ts";
 
 import { mdiAccountGroup, mdiDelete, mdiSeat, mdiVote } from "@mdi/js";
 import { useDebounceFn, useTemplateRefsList } from "@vueuse/core";
-import { computed, useTemplateRef, watch } from "vue";
+import { computed, nextTick, useTemplateRef, watch } from "vue";
 
 import GroupDataTableAddRow from "@/components/basedata/groupdata/GroupDataTableAddRow.vue";
 import GroupDataTableRow from "@/components/basedata/groupdata/GroupDataTableRow.vue";
@@ -164,8 +164,12 @@ const displaySeatsOrVotesAsHeader = computed(() =>
   props.expectedSeats > 0 ? "Sitze" : "Stimmen"
 );
 
-function addNewGroup(group: Group) {
+async function addNewGroup(group: Group) {
   groups.value.push(group);
+
+  await nextTick();
+
+  groupDataTableRowsRef.value.at(-1)?.focusNameField();
 }
 
 const groupDataTableRowsRef = useTemplateRefsList<typeof GroupDataTableRow>();

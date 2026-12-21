@@ -201,7 +201,7 @@ const headers = computed(() => [
         },
       },
       {
-        title: showSeats ? "Sitze" : "Stimmen",
+        title: showSeats ? "Sitze Hauptorgan" : "Stimmen",
         key: "seatsOrVotes",
       },
     ],
